@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 using namespace std;
@@ -82,7 +83,8 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
-    vector<string> words;
+    vector<vector<string>> commands;
+    bool stopOnError = false;
     string line;
     size_t lineNumber = 0;
     try {
@@ -95,19 +97,24 @@ int main(int argc, char* argv[]) {
             if (first == string::npos || line[first] == '#') {
                 continue;
             }
-            if (!words.empty()) {
-                throw runtime_error("expected exactly one command");
-            }
-            words = splitWords(line);
+            auto words = splitWords(line);
             if (words.front().empty()) {
                 throw runtime_error("expected an executable name");
             }
+            if (words.front() == "set") {
+                if (!commands.empty() || stopOnError || words.size() != 2 || words[1] != "-e") {
+                    throw runtime_error("only an initial 'set -e' is supported");
+                }
+                stopOnError = true;
+                continue;
+            }
+            commands.push_back(move(words));
         }
         if (!input.eof()) {
             throw runtime_error("could not read input");
         }
-        if (words.empty()) {
-            throw runtime_error("expected one command");
+        if (commands.empty()) {
+            throw runtime_error("expected at least one command");
         }
     } catch (const runtime_error& error) {
         cerr << argv[1] << ':' << lineNumber << ": " << error.what() << '\n';
@@ -116,11 +123,17 @@ int main(int argc, char* argv[]) {
 
     cout << "$ErrorActionPreference = 'Stop'\n"
                  "$PSNativeCommandUseErrorActionPreference = $false\n"
-                 "$PSNativeCommandArgumentPassing = 'Standard'\n"
-                 "&";
-    for (const auto& word : words) {
-        cout << ' ' << quotePowerShell(word);
+                 "$PSNativeCommandArgumentPassing = 'Standard'\n";
+    for (const auto& words : commands) {
+        cout << '&';
+        for (const auto& word : words) {
+            cout << ' ' << quotePowerShell(word);
+        }
+        cout << '\n';
+        if (stopOnError) {
+            cout << "if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n";
+        }
     }
-    cout << "\nexit $LASTEXITCODE\n";
+    cout << "exit $LASTEXITCODE\n";
     return 0;
 }
