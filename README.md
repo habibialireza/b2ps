@@ -54,3 +54,4 @@ The converter returns `0` on success and `2` for usage, input, or output errors.
 The next step is to support inline comments, followed by simple Bash `if` statements. For example, a wrapper could check whether a firmware file exists before running the flashing tool. Loops and pipelines are longer-term goals. Each addition will have tests that run the original Bash script and the generated PowerShell script and check that they behave the same way.
 
 For the development setup, source layout, and test commands, see [Contributing](CONTRIBUTING.md).
+[Read the project essay (PDF)](essay.pdf)
