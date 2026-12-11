@@ -49,4 +49,8 @@ For a longer example, [the CMake wrapper](examples/cmake-workflow/workflow.sh) a
 
 The converter returns `0` on success and `2` for usage, input, or output errors. It validates the whole script before writing PowerShell. For example, using `"$IMAGE"` on line 3 before assigning it produces `input.sh:3: variable used before assignment: IMAGE` on stderr and leaves stdout empty. Shell redirection can still create or truncate the output file, which is why the example uses `&&` before invoking PowerShell.
 
+##Roadmap
+
+The next step is to support inline comments, followed by simple Bash `if` statements. For example, a wrapper could check whether a firmware file exists before running the flashing tool. Loops and pipelines are longer-term goals. Each addition will have tests that run the original Bash script and the generated PowerShell script and check that they behave the same way.
+
 For the development setup, source layout, and test commands, see [Contributing](CONTRIBUTING.md).
