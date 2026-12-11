@@ -2,8 +2,6 @@
 
 `b2ps` is a small C++ converter for simple Bash command wrappers. It emits scripts for PowerShell 7.3 or later.
 
-## Scope
-
 `b2ps` translates Bash scripts that run external programs in a fixed order, one command per line. A script can pass literal arguments, store and reuse simple values, and stop if a command fails. The supported syntax is listed [below](#supported-bash-syntax). Scripts that use branches, loops, functions, or pipelines are [outside the scope](#limits-and-error-messages).
 
 **Which programs can a script call?** There is no list of approved tools. A command can name an external program you wrote yourself. If your wrapper says `mytool 'dev kit'`, the converter generates a call to `mytool` with one argument, even if `mytool` is absent from the machine doing the conversion. PowerShell looks up the executable when the generated script runs. If the target machine has only an alias or function with that name, or the executable is missing entirely, the generated script reports an error at that point.
